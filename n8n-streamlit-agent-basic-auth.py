@@ -132,21 +132,25 @@ def show_chat_page():
     prompt = st.chat_input(f"Nhập câu hỏi cho {assistant_info['title']}...")
     
     if prompt:
-        # Thêm tin nhắn user
+        # Hiển thị câu hỏi NGAY LẬP TỨC
         st.session_state.messages.append({"role": "user", "content": prompt})
         
-        # Gửi request và nhận response
-        with st.spinner(f"{assistant_info['icon']} Đang xử lý..."):
-            response = send_message_to_llm(
-                st.session_state.session_id, 
-                prompt,
-                assistant_info['webhook_url']
-            )
+        # Hiển thị lại để show câu hỏi
+        with chat_container:
+            display_message(prompt, is_user=True)
+        
+        # Hiển thị loading trong khi chờ response
+        with chat_container:
+            with st.spinner(f"{assistant_info['icon']} Đang xử lý..."):
+                response = send_message_to_llm(
+                    st.session_state.session_id, 
+                    prompt,
+                    assistant_info['webhook_url']
+                )
         
         # Thêm tin nhắn assistant
         st.session_state.messages.append({"role": "assistant", "content": response})
         st.rerun()
-
 def main():
     st.set_page_config(
         page_title="Trợ lý AI", 
